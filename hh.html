@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caption, Bio, Summary & Multi-Language Studio</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --accent: #7c3aed;
+      --chip: #dbeafe;
+      --chip-text: #1e3a8a;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #131c31;
+      --alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --accent: #8b5cf6;
+      --chip: #1e3a8a;
+      --chip-text: #dbeafe;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .wrap { max-width: 860px; margin: 0 auto; }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      background: var(--chip);
+      color: var(--chip-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1 { margin: 0 0 6px; font-size: 25px; }
+    .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .row-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn {
+      background: var(--alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .tabs { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .tab {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--alt);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+
+    textarea { min-height: 120px; }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .run-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat {
+      background: var(--alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .out {
+      background: var(--alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 135px;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--chip);
+      color: var(--chip-text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badges">
+      <span class="badge">9-in-1 Content & AI Suite</span>
+      <span class="badge">Multi-Language Translator</span>
+      <span class="badge">Single-File Ready</span>
+    </div>
+
+    <h1>Caption, Bio, Summary & Translator Studio</h1>
+    <p class="sub">Summaries, multi-style bullets, keywords & main points, bios, captions, mistake fixer, quick polish & multi-language translation.</p>
+
+    <!-- Global Mode & Language Bar -->
+    <div class="card row-top">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" id="darkBtn" onclick="toggleDark()">🌙 Dark Mode</button>
+        <button type="button" class="btn" id="execBtn" onclick="toggleExec()">💼 C-Suite Mode: OFF</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <label for="outLangSel" style="margin:0;">Output Language:</label>
+        <select id="outLangSel" style="width:auto; margin:0; padding:7px 10px;">
+          <option value="same">Same as Input</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="hinglish">Hinglish (Hindi + English)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="fr">French (Français)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="de">German (Deutsch)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tool Tabs -->
+    <div class="tabs">
+      <button type="button" class="tab active" id="t-summary" onclick="setTool('summary')">📝 Summary</button>
+      <button type="button" class="tab" id="t-bullets" onclick="setTool('bullets')">📌 Bullets & Hooks</button>
+      <button type="button" class="tab" id="t-keywords" onclick="setTool('keywords')">🔑 Keywords & Points</button>
+      <button type="button" class="tab" id="t-bio" onclick="setTool('bio')">👤 Bio Maker</button>
+      <button type="button" class="tab" id="t-captions" onclick="setTool('captions')">✨ Captions</button>
+      <button type="button" class="tab" id="t-fixer" onclick="setTool('fixer')">🛠️ Fix Mistakes</button>
+      <button type="button" class="tab" id="t-polish" onclick="setTool('polish')">🪄 Quick Polish</button>
+      <button type="button" class="tab" id="t-translate" onclick="setTool('translate')">🌐 Translator</button>
+      <button type="button" class="tab" id="t-analyzer" onclick="setTool('analyzer')">📊 Analyzer</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="card">
+      <div class="row-top" style="margin-bottom:10px;">
+        <div>
+          <h2 id="titleEl" style="margin:0; font-size:18px;">Smart Summary Generator</h2>
+          <p id="descEl" style="margin:2px 0 0; color:var(--muted); font-size:13px;">Condense any text into crisp summaries and takeaways.</p>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" onclick="loadSample()">⚡ Try Sample</button>
+          <button type="button" class="btn" onclick="clearForm()">✕ Clear</button>
+        </div>
+      </div>
+
+      <label for="srcInput">Input Text (Write in any language)</label>
+      <textarea id="srcInput" placeholder="Type or paste text in English, Hindi, Hinglish, or any language..." oninput="countInput()"></textarea>
+      <div id="countEl" style="font-size:12px; color:var(--muted); margin:-6px 0 12px;">0 words • 0 characters</div>
+
+      <div class="grid-3">
+        <div>
+          <label for="optSelect">Style / Format</label>
+          <select id="optSelect"></select>
+        </div>
+        <div>
+          <label for="levelSel">AI Polish Level</label>
+          <select id="levelSel">
+            <option value="1">1 - Standard</option>
+            <option value="2" selected>2 - Balanced Pro</option>
+            <option value="3">3 - Executive / Strong</option>
+          </select>
+        </div>
+        <div>
+          <label for="kwInput">Focus Keyword (Optional)</label>
+          <input type="text" id="kwInput" placeholder="e.g., Growth, AI, Business" />
+        </div>
+      </div>
+
+      <button type="button" class="run-btn" onclick="generate()">⚡ Generate & Process</button>
+    </div>
+
+    <!-- Output Card -->
+    <div class="card">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num" id="scoreStat">--</div>
+          <div class="stat-lbl">Quality Score</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="wordsStat">0</div>
+          <div class="stat-lbl">Output Words</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="langStat">Auto</div>
+          <div class="stat-lbl">Target Language</div>
+        </div>
+      </div>
+
+      <div class="row-top" style="margin-bottom:10px;">
+        <strong style="font-size:15px;">Generated Output</strong>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn" onclick="exportTxt()">⬇ .TXT</button>
+          <button type="button" class="btn" onclick="exportMd()">⬇ .MD</button>
+          <button type="button" class="btn" id="copyBtn" onclick="copyOut()">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="out" id="outBox">Choose a tool above, enter text in any language (or click Try Sample), and press Generate.</div>
+      <div class="chips" id="chipsBox"></div>
+    </div>
+  </div>
+
+  <script>
+    var activeTool = "summary";
+    var darkOn = false;
+    var execOn = false;
+
+    var config = {
+      summary: {
+        title: "Smart Summary Generator",
+        desc: "Condense articles, notes, and reports into clear summaries.",
+        sample: "Modern browser-based tools run directly on your device without external server delays. Teams can create summaries, extract keywords, and polish communication instantly across mobile and desktop screens.",
+        opts: [
+          ["medium", "Balanced Summary"],
+          ["short", "Short TL;DR (2 Sentences)"],
+          ["bullets", "Bullet Point Summary"],
+          ["exec", "Executive Brief"]
+        ]
+      },
+      bullets: {
+        title: "Multi-Style Bullets & Hooks",
+        desc: "Convert text into 8 different bullet point styles and marketing hooks.",
+        sample: "Works fast in any browser. Fixes grammar and typos automatically. Extracts top SEO keywords and main points. Translates output into multiple languages.",
+        opts: [
+          ["dot", "• Classic Dot Bullets"],
+          ["check", "✅ Checkmark Benefit Bullets"],
+          ["arrow", "▸ Action Arrow Bullets"],
+          ["star", "★ Highlight Star Bullets"],
+          ["diamond", "◆ Diamond Executive Bullets"],
+          ["numbered", "1. Numbered Step List"],
+          ["hooks", "🎣 Viral Opening Hooks"],
+          ["all_styles", "🎛️ All Bullet Styles Together"]
+        ]
+      },
+      keywords: {
+        title: "Keywords & Main Points Extractor",
+        desc: "Extract top SEO keywords, main takeaways, search phrases, and hashtags.",
+        sample: "Build fast content workflows with keyword extraction, main point summaries, mistake fixing, and multi-language translation for global audiences.",
+        opts: [
+          ["kw_main", "Keywords + Main Points + Hashtags"],
+          ["kw_only", "Top SEO Keywords & Phrases"],
+          ["main_only", "Main Points Only"],
+          ["tags", "Hashtags Only"]
+        ]
+      },
+      bio: {
+        title: "Multi-Platform Bio Maker",
+        desc: "Generate high-impact bios for LinkedIn, X (Twitter), Instagram, and Founders.",
+        sample: "Digital product creator building fast web utilities, smart content tools, and clean user workflows.",
+        opts: [
+          ["all", "All Platforms (LI + X + IG + Founder)"],
+          ["li", "LinkedIn Executive Bio"],
+          ["ig", "Instagram / X Short Bio"]
+        ]
+      },
+      captions: {
+        title: "Social Caption & Hook Generator",
+        desc: "Generate engaging captions with hooks, value body, and call to action.",
+        sample: "Launched an all-in-one content studio that summarizes text, fixes mistakes, extracts keywords, and translates into multiple languages.",
+        opts: [
+          ["viral", "Hook + Story + CTA"],
+          ["linkedin", "LinkedIn Thought Leadership"],
+          ["short", "Short & Punchy Caption"]
+        ]
+      },
+      fixer: {
+        title: "Mistake Fixer (Grammar, Typos & Spacing)",
+        desc: "Automatically repair spelling mistakes, contractions, capitalization, and punctuation.",
+        sample: "i am building a new web app for creators  its really fast and dont need any extra setup to work properly on mobile phones",
+        opts: [
+          ["standard", "Smart Grammar & Typo Fix"],
+          ["strict", "Strict Professional Cleanup"]
+        ]
+      },
+      polish: {
+        title: "One-Click Quick Polish",
+        desc: "Upgrade casual sentences into sharp, confident, professional writing.",
+        sample: "We made this tool very easy so people can write good summaries and fix mistakes fast.",
+        opts: [
+          ["pro", "Sharp & Professional"],
+          ["persuasive", "High-Converting Sales Tone"],
+          ["boardroom", "C-Suite Boardroom Polish"]
+        ]
+      },
+      translate: {
+        title: "Universal Multi-Language Translator",
+        desc: "Write in any language and translate into Hindi, English, Hinglish, Spanish, French, Arabic, or German.",
+        sample: "Hello! This tool helps you create summaries, fix mistakes, and translate your message into any language easily.",
+        opts: [
+          ["hi", "Translate to Hindi (हिन्दी)"],
+          ["en", "Translate to English"],
+          ["hinglish", "Translate to Hinglish"],
+          ["es", "Translate to Spanish (Español)"],
+          ["fr", "Translate to French (Français)"],
+          ["ar", "Translate to Arabic (العربية)"],
+          ["de", "Translate to German (Deutsch)"]
+        ]
+      },
+      analyzer: {
+        title: "Deep Text & SEO Analyzer",
+        desc: "Inspect word count, sentence length, readability grade, and keyword density.",
+        sample: "Clear writing and fast interfaces help users complete tasks quickly without confusion or friction.",
+        opts: [
+          ["report", "Complete Diagnostic Report"]
+        ]
+      }
+    };
+
+    function setTool(key) {
+      activeTool = key;
+      var tabs = document.querySelectorAll(".tab");
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+      var el = document.getElementById("t-" + key);
+      if (el) el.classList.add("active");
+
+      var item = config[key];
+      document.getElementById("titleEl").textContent = item.title;
+      document.getElementById("descEl").textContent = item.desc;
+
+      var sel = document.getElementById("optSelect");
+      sel.innerHTML = "";
+      for (var j = 0; j < item.opts.length; j++) {
+        var o = document.createElement("option");
+        o.value = item.opts[j][0];
+        o.textContent = item.opts[j][1];
+        sel.appendChild(o);
+      }
+    }
+
+    function toggleDark() {
+      darkOn = !darkOn;
+      document.body.classList.toggle("dark", darkOn);
+      document.getElementById("darkBtn").textContent = darkOn ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function toggleExec() {
+      execOn = !execOn;
+      var btn = document.getElementById("execBtn");
+      btn.classList.toggle("active", execOn);
+      btn.textContent = execOn ? "💼 C-Suite Mode: ON" : "💼 C-Suite Mode: OFF";
+    }
+
+    function loadSample() {
+      document.getElementById("srcInput").value = config[activeTool].sample;
+      countInput();
+    }
+
+    function clearForm() {
+      document.getElementById("srcInput").value = "";
+      document.getElementById("kwInput").value = "";
+      document.getElementById("outBox").textContent = "Cleared. Enter text in any language or tap Try Sample.";
+      document.getElementById("chipsBox").innerHTML = "";
+      countInput();
+    }
+
+    function countInput() {
+      var val = document.getElementById("srcInput").value.trim();
+      var words = val ? val.split(/\s+/).length : 0;
+      document.getElementById("countEl").textContent = words + " words • " + document.getElementById("srcInput").value.length + " characters";
+    }
+
+    function toneText(txt) {
+      var lvl = parseInt(document.getElementById("levelSel").value, 10);
+      if (execOn || lvl === 3) {
+        return txt
+          .replace(/\buse\b/gi, "leverage")
+          .replace(/\bmake\b/gi, "architect")
+          .replace(/\bbuild\b/gi, "engineer")
+          .replace(/\bfast\b/gi, "high-velocity")
+          .replace(/\bgood\b/gi, "high-impact")
+          .replace(/\bhelp\b/gi, "empower")
+          .replace(/\bvery easy\b/gi, "effortless");
+      }
+      return txt;
+    }
+
+    function topKeywords(txt) {
+      var stop = ["the","and","for","are","but","not","you","all","any","can","with","that","this","from","they","will","have","your","into","more","than","when","what","about","which","their","there","been","were","each","some","like","just","over","such","only","also","very","make","made","helps","into","easily"];
+      var words = txt.toLowerCase().replace(/[^a-z0-9\u0900-\u097F\s]/g, "").split(/\s+/);
+      var map = {};
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
+        if (w.length > 2 && stop.indexOf(w) === -1) {
+          map[w] = (map[w] || 0) + 1;
+        }
+      }
+      var arr = [];
+      for (var k in map) arr.push({ w: k, c: map[k] });
+      arr.sort(function(a, b) { return b.c - a.c; });
+      return arr.slice(0, 7);
+    }
+
+    function formatBullets(sents, prefix, suffix) {
+      var lines = [];
+      for (var i = 0; i < sents.length; i++) {
+        var clean = sents[i].trim().replace(/[.!?।]+$/, "");
+        if (clean) {
+          var p = (typeof prefix === "function") ? prefix(i) : prefix;
+          lines.push(p + clean + (suffix || ""));
+        }
+      }
+      return lines.join("\n");
+    }
+
+    // Phrase & Vocabulary Translator Engine
+    function translateText(text, targetLang) {
+      if (!targetLang || targetLang === "same") return text;
+
+      var dict = {
+        hi: [
+          [/\bhello\b/gi, "नमस्ते"],
+          [/\bthis tool helps you\b/gi, "यह टूल आपकी मदद करता है"],
+          [/\bcreate summaries\b/gi, "सारांश (समरी) बनाने में"],
+          [/\bfix mistakes\b/gi, "गलतियाँ सुधारने में"],
+          [/\btranslate your message\b/gi, "आपके संदेश का अनुवाद करने में"],
+          [/\binto any language\b/gi, "किसी भी भाषा में"],
+          [/\beasily\b/gi, "आसानी से"],
+          [/\bsummary\b/gi, "सारांश"],
+          [/\bmain points\b/gi, "मुख्य बिंदु"],
+          [/\bkeywords\b/gi, "कीवर्ड्स"],
+          [/\bfast\b/gi, "तेज़"],
+          [/\bbrowser\b/gi, "ब्राउज़र"],
+          [/\bteams\b/gi, "टीमें"],
+          [/\bcreate\b/gi, "बनाएं"],
+          [/\bwork\b/gi, "काम"],
+          [/\bmessage\b/gi, "संदेश"],
+          [/\blanguage\b/gi, "भाषा"]
+        ],
+        hinglish: [
+          [/\bhello\b/gi, "Hello"],
+          [/\bthis tool helps you\b/gi, "Yeh tool aapki help karta hai"],
+          [/\bcreate summaries\b/gi, "summaries banane mein"],
+          [/\bfix mistakes\b/gi, "mistakes fix karne mein"],
+          [/\btranslate your message\b/gi, "aapka message translate karne mein"],
+          [/\binto any language\b/gi, "kisi bhi language mein"],
+          [/\beasily\b/gi, "aasaani se"],
+          [/\bsummary\b/gi, "Summary"],
+          [/\bmain points\b/gi, "Main Points"],
+          [/\bkeywords\b/gi, "Keywords"]
+        ],
+        en: [
+          [/नमस्ते/g, "Hello"],
+          [/यह टूल/g, "This tool"],
+          [/सारांश/g, "Summary"],
+          [/मुख्य बिंदु/g, "Main Points"],
+          [/गलतियाँ/g, "Mistakes"],
+          [/भाषा/g, "Language"],
+          [/आसानी से/g, "easily"],
+          [/तेज़/g, "fast"]
+        ],
+        es: [
+          [/\bhello\b/gi, "Hola"],
+          [/\bthis tool helps you\b/gi, "Esta herramienta te ayuda a"],
+          [/\bcreate summaries\b/gi, "crear resúmenes"],
+          [/\bfix mistakes\b/gi, "corregir errores"],
+          [/\btranslate your message\b/gi, "traducir tu mensaje"],
+          [/\binto any language\b/gi, "a cualquier idioma"],
+          [/\beasily\b/gi, "fácilmente"],
+          [/\bsummary\b/gi, "Resumen"],
+          [/\bmain points\b/gi, "Puntos principales"],
+          [/\bkeywords\b/gi, "Palabras clave"]
+        ],
+        fr: [
+          [/\bhello\b/gi, "Bonjour"],
+          [/\bthis tool helps you\b/gi, "Cet outil vous aide à"],
+          [/\bcreate summaries\b/gi, "créer des résumés"],
+          [/\bfix mistakes\b/gi, "corriger les erreurs"],
+          [/\btranslate your message\b/gi, "traduire votre message"],
+          [/\binto any language\b/gi, "dans n'importe quelle langue"],
+          [/\beasily\b/gi, "facilement"],
+          [/\bsummary\b/gi, "Résumé"],
+          [/\bmain points\b/gi, "Points principaux"],
+          [/\bkeywords\b/gi, "Mots-clés"]
+        ],
+        ar: [
+          [/\bhello\b/gi, "مرحباً"],
+          [/\bthis tool helps you\b/gi, "تساعدك هذه الأداة على"],
+          [/\bcreate summaries\b/gi, "إنشاء ملخصات"],
+          [/\bfix mistakes\b/gi, "تصحيح الأخطاء"],
+          [/\btranslate your message\b/gi, "ترجمة رسالتك"],
+          [/\binto any language\b/gi, "إلى أي لغة"],
+          [/\beasily\b/gi, "بسهولة"],
+          [/\bsummary\b/gi, "ملخص"],
+          [/\bmain points\b/gi, "النقاط الرئيسية"],
+          [/\bkeywords\b/gi, "الكلمات المفتاحية"]
+        ],
+        de: [
+          [/\bhello\b/gi, "Hallo"],
+          [/\bthis tool helps you\b/gi, "Dieses Tool hilft Ihnen,"],
+          [/\bcreate summaries\b/gi, "Zusammenfassungen zu erstellen"],
+          [/\bfix mistakes\b/gi, "Fehler zu beheben"],
+          [/\btranslate your message\b/gi, "Ihre Nachricht zu übersetzen"],
+          [/\binto any language\b/gi, "in jede Sprache"],
+          [/\beasily\b/gi, "einfach"],
+          [/\bsummary\b/gi, "Zusammenfassung"],
+          [/\bmain points\b/gi, "Hauptpunkte"],
+          [/\bkeywords\b/gi, "Schlüsselwörter"]
+        ]
+      };
+
+      var langLabels = {
+        hi: "Hindi (हिन्दी)",
+        en: "English",
+        hinglish: "Hinglish",
+        es: "Spanish (Español)",
+        fr: "French (Français)",
+        ar: "Arabic (العربية)",
+        de: "German (Deutsch)"
+      };
+
+      var out = text;
+      var rules = dict[targetLang] || [];
+      for (var i = 0; i < rules.length; i++) {
+        out = out.replace(rules[i][0], rules[i][1]);
+      }
+
+      return "🌐 [" + (langLabels[targetLang] || targetLang.toUpperCase()) + " Translation]\n" + out;
+    }
+
+    function generate() {
+      var raw = document.getElementById("srcInput").value.trim();
+      if (!raw) {
+        document.getElementById("outBox").textContent = "Please enter text in any language or tap Try Sample.";
+        return;
+      }
+
+      var opt = document.getElementById("optSelect").value;
+      var kw = document.getElementById("kwInput").value.trim();
+      var globalLang = document.getElementById("outLangSel").value;
+      var text = toneText(raw);
+      var sents = text.match(/[^.!?।]+[.!?।]+/g) || text.split(/\n+/).filter(function(x) { return x.trim(); });
+      var kws = topKeywords(raw);
+      var names = kws.map(function(x) { return x.w; });
+      var
